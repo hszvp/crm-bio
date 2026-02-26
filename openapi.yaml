@@ -1,0 +1,99 @@
+openapi: 3.0.3
+info:
+  title: Bio Link SaaS API V1
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/me:
+    get:
+      summary: Dados da sessão atual
+      responses:
+        '200': { description: OK }
+  /api/profile:
+    get: { summary: Meu perfil, responses: { '200': { description: OK } } }
+    put:
+      summary: Atualizar perfil
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateInput'
+      responses:
+        '200': { description: OK }
+  /api/links:
+    post:
+      summary: Criar link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LinkInput' }
+      responses: { '201': { description: Criado } }
+  /api/links/{id}:
+    put:
+      summary: Editar link
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses: { '200': { description: OK } }
+    delete:
+      summary: Remover link
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses: { '200': { description: OK } }
+  /api/links/reorder:
+    post:
+      summary: Reordenar links
+      responses: { '200': { description: OK } }
+  /api/themes:
+    get: { summary: Listar temas permitidos, responses: { '200': { description: OK } } }
+  /api/billing/checkout:
+    post: { summary: Criar checkout stripe, responses: { '200': { description: OK } } }
+  /api/billing/portal:
+    get: { summary: Abrir portal stripe, responses: { '200': { description: OK } } }
+  /api/webhooks/stripe:
+    post: { summary: Webhook stripe idempotente, responses: { '200': { description: OK } } }
+  /api/track/view:
+    post: { summary: Tracking de view, responses: { '200': { description: OK } } }
+  /api/track/click:
+    post: { summary: Tracking de click, responses: { '200': { description: OK } } }
+  /api/analytics:
+    get:
+      summary: Analytics agregado
+      parameters:
+        - in: query
+          name: range
+          schema:
+            type: string
+            enum: ['7', '30', '90']
+      responses:
+        '200': { description: OK }
+components:
+  schemas:
+    ProfileUpdateInput:
+      type: object
+      properties:
+        displayName: { type: string }
+        bio: { type: string }
+        avatarUrl: { type: string }
+        brandingEnabled: { type: boolean }
+        themeConfig:
+          type: object
+          additionalProperties: true
+    LinkInput:
+      type: object
+      required: [title, url]
+      properties:
+        title: { type: string }
+        url: { type: string, format: uri }
+        scheduleStart: { type: string, format: date-time }
+        scheduleEnd: { type: string, format: date-time }
+        isActive: { type: boolean }
+        opensInNewTab: { type: boolean }
